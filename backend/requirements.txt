@@ -1,0 +1,14 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.1
+python-multipart==0.0.20
+pydantic==2.11.3
+pydantic-settings==2.8.1
+httpx==0.28.1
+gTTS==2.5.4
+whisper==1.1.10
+librosa>=0.10.2
+soundfile>=0.13.1
+torch>=2.2.0
+transformers>=4.39.0
+tensorflow>=2.19.0
+numpy>=1.26.0
