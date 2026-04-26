@@ -1,183 +1,170 @@
-# Multilingual Speech Emotion Detection Using Unified Cross-Linguistic Emotion Cues
+<div align="center">
 
-A multilingual Speech Emotion Recognition (SER) project for Punjabi, Hindi, and Bangla that combines language-specific deep learning models with a full-stack demo application. The repository includes trained backend model assets, FastAPI inference APIs, a Next.js frontend, and experiment notebooks used during development.
+# 🎙️ Multilingual Speech Emotion Detection
+### *Using Unified Cross-Linguistic Emotion Cues*
 
-## Abstract
+**Punjabi · Hindi · Bangla**
 
-Speech Emotion Recognition (SER) is an important area of affective computing that enables machines to infer human emotions from speech signals. This project presents a multilingual SER framework for Punjabi, Hindi, and Bangla using language-specific deep learning models:
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-FF6F00?style=flat-square&logo=tensorflow&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js_15-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 
-- Punjabi: fine-tuned `Wav2Vec2` transformer
-- Hindi: `CNN + BiLSTM + Attention`
-- Bangla: `CNN + BiLSTM`
+> A multilingual Speech Emotion Recognition (SER) framework combining language-specific deep learning models with a full-stack demo application — supporting Punjabi, Hindi, and Bangla.
 
-The Punjabi model delivers the strongest performance, reaching `96.88%` test accuracy with `0.9685` macro F1 on a balanced evaluation set. Hindi is evaluated under a speaker-independent setup and reaches roughly `48-50%` accuracy, highlighting the difficulty of generalizing across unseen speakers. Bangla remains an experimental track because of the much smaller dataset size, but the project establishes a scalable multilingual framework that can be extended to additional languages.
+</div>
 
-## Problem Statement
+---
 
-Most SER systems are built for high-resource languages, while regional languages such as Punjabi, Hindi, and Bangla remain less explored because of limited datasets, imbalance, and weaker baseline tooling. In multilingual SER, the challenge grows further because:
+## 📋 Table of Contents
 
-- emotions are expressed differently across languages and speaker communities
-- acoustic patterns vary across datasets
-- low-resource settings increase overfitting risk
-- single-model approaches often fail to generalize reliably
+- [Abstract](#-abstract)
+- [Results at a Glance](#-results-at-a-glance)
+- [Deep Learning Approach](#-deep-learning-approach)
+- [Datasets](#-datasets)
+- [System Overview](#-system-overview)
+- [Tech Stack](#-tech-stack)
+- [Repository Structure](#-repository-structure)
+- [How to Run](#-how-to-run)
+- [API Endpoints](#-api-endpoints)
+- [Frontend Pages](#-frontend-pages)
+- [Limitations](#-limitations)
+- [Future Scope](#-future-scope)
 
-This project addresses that gap by building separate language-aware pipelines under one unified system.
+---
 
-## Objectives
+## 🧠 Abstract
 
-- Build a multilingual SER system for Punjabi, Hindi, and Bangla speech.
-- Train language-specific deep learning models suited to each dataset.
-- Compare performance across languages and architectures.
-- Use transfer learning where it is most beneficial, especially with `Wav2Vec2`.
-- Provide a practical codebase that can scale to more languages later.
+Speech Emotion Recognition (SER) enables machines to infer human emotions from speech signals. This project presents a **multilingual SER framework** for Punjabi, Hindi, and Bangla using language-specific deep learning models:
 
-## Project Highlights
+| Language | Architecture | Best Accuracy | Macro F1 |
+|----------|-------------|---------------|----------|
+| **Punjabi** | Fine-tuned `Wav2Vec2` | **96.88%** | **0.9685** |
+| **Hindi** | `CNN + BiLSTM + Attention` | ~48–50% | — |
+| **Bangla** | `CNN + BiLSTM` | Experimental | ~0.249 |
 
-- Full-stack demo with `FastAPI` backend and `Next.js` frontend
-- Agent-style routing pipeline that selects the likely language before emotion prediction
-- Punjabi, Bangla/Bengali, and Hindi prediction endpoints available independently
-- Local model assets already placed under `backend/`
-- Optional TTS response generation
-- Notebooks included for model experimentation and training work
+The Punjabi model delivers **near production-grade** performance. Hindi is evaluated under a strict speaker-independent setup, which reflects real-world generalization difficulty. Bangla remains a low-resource research track with room for future improvement.
 
-## Deep Learning Approach
+---
 
-### Punjabi: Transformer-Based `Wav2Vec2`
+## 🏆 Results at a Glance
 
-Punjabi uses a fine-tuned `facebook/wav2vec2-base` model. Because `Wav2Vec2` is pretrained on large-scale unlabeled audio, it learns strong speech representations directly from waveforms and avoids heavy handcrafted feature engineering. This produced the best results in the project.
+```
+Punjabi   ████████████████████  96.88%  ← Transformer (Wav2Vec2)
+Hindi     █████░░░░░░░░░░░░░░░  ~49%    ← CNN + BiLSTM + Attention
+Bangla    ██░░░░░░░░░░░░░░░░░░  Exp.    ← CNN + BiLSTM
+```
 
-### Hindi: `CNN + BiLSTM + Attention`
+**Key insight:** Transformer-based transfer learning (`Wav2Vec2`) significantly outperforms CNN-only pipelines. Dataset size and speaker independence are the strongest predictors of final performance.
 
-Hindi uses Log-Mel based features and a hybrid neural architecture:
+---
 
-- `CNN` for local spectral pattern extraction
-- `BiLSTM` for temporal context in both directions
-- `Attention` to focus on emotionally informative time regions
+## 🔬 Deep Learning Approach
 
-This setup performed best among the Hindi experiments, especially under a speaker-independent split.
+### 🟣 Punjabi — Transformer-Based `Wav2Vec2`
 
-### Bangla: `CNN + BiLSTM`
+Fine-tuned `facebook/wav2vec2-base` on the Punjabi Speech Emotion Dataset. Since Wav2Vec2 is pretrained on large-scale unlabeled audio, it learns strong speech representations **directly from raw waveforms** — no handcrafted feature engineering required. This produced the best results in the entire project.
 
-Bangla uses a lighter `CNN + BiLSTM` architecture without attention. This choice fits the much smaller BANSpEmo dataset better and helps control overfitting, though the task remains data-limited.
+- **Input:** Raw waveform at 16 kHz
+- **Classes:** Anger, Happy, Neutral, Sad
+- **Strategy:** Balanced subset sampling to counter class imbalance
 
-## Datasets
+### 🟢 Hindi — `CNN + BiLSTM + Attention`
+
+A hybrid neural architecture operating on Log-Mel spectrogram features:
+
+- `CNN` — local spectral pattern extraction
+- `BiLSTM` — temporal context modeling in both directions
+- `Attention` — focus on emotionally informative time regions
+
+Evaluated under a **speaker-independent split** (unseen speakers at test time), which is a harder and more realistic setting than random splits.
+
+### 🔴 Bangla — `CNN + BiLSTM`
+
+A lighter architecture without attention, chosen to fit the small BANSpEmo dataset (~792 samples). Attention adds parameters that overfit quickly with so little data. The model shows class collapse tendencies, especially toward high-energy emotion classes.
+
+---
+
+## 📊 Datasets
 
 ### Punjabi Speech Emotion Dataset
-
-- Source: Kaggle
-- Link: `https://www.kaggle.com/datasets/fatimatuzahra9115/punjabi-emotional-speech-dataset-rasa`
-- Total samples: `9,634`
-- Classes used: `Anger`, `Happy`, `Neutral`, `Sad`
-- Key issue: strong class imbalance, especially neutral dominance
-- Strategy: balanced subset sampling for fairer evaluation
+- **Source:** [Kaggle](https://www.kaggle.com/datasets/fatimatuzahra9115/punjabi-emotional-speech-dataset-rasa)
+- **Samples:** 9,634
+- **Classes:** Anger, Happy, Neutral, Sad
+- **Challenge:** Strong neutral class dominance → solved via balanced subset sampling
 
 ### Hindi Speech Emotion Dataset
+- **Source:** [Kaggle](https://www.kaggle.com/datasets/vishlb/speech-emotion-recognition-hindi)
+- **Samples:** ~3,200 (after augmentation)
+- **Classes:** Anger, Happy, Neutral, Sad
+- **Challenge:** High speaker variability; speaker-independent split used
 
-- Source: Kaggle
-- Link: `https://www.kaggle.com/datasets/vishlb/speech-emotion-recognition-hindi`
-- Effective samples: about `3,200` after augmentation
-- Classes used: `Anger`, `Happy`, `Neutral`, `Sad`
-- Split: speaker-independent, with unseen speakers reserved for test
-- Key issue: strong speaker variability
+### BANSpEmo — Bangla
+- **Source:** [Mendeley Data](https://data.mendeley.com/datasets/rdwn4bs5ky/2)
+- **Samples:** 792
+- **Speakers:** 22
+- **Classes:** Disgust, Happy, Sad, Surprised, Anger, Fear
+- **Challenge:** Severely limited data; stable deep learning training is difficult
 
-### Bangla Speech Emotion Dataset (BANSpEmo)
+---
 
-- Source: Mendeley Data
-- Link: `https://data.mendeley.com/datasets/rdwn4bs5ky/2`
-- Total samples: `792`
-- Speakers: `22`
-- Classes: `Disgust`, `Happy`, `Sad`, `Surprised`, `Anger`, `Fear`
-- Key issue: limited data, making stable deep learning training difficult
+## ⚙️ System Overview
 
-## Preprocessing and Features
+```
+User uploads audio
+        │
+        ▼
+ Whisper transcription
+        │
+        ▼
+ Language detection
+ (Gemini API or heuristic fallback)
+        │
+   ┌────┴────────────┐
+   ▼                 ▼                 ▼
+Punjabi           Hindi             Bangla
+Wav2Vec2     CNN+BiLSTM+Attn     CNN+BiLSTM
+   │                 │                 │
+   └────────┬────────┘─────────────────┘
+            ▼
+   Emotion label + class scores
+            │
+            ▼
+   Sentiment mapping
+            │
+            ▼
+   Optional TTS response
+```
 
-The report and notebooks describe a shared preprocessing philosophy across languages:
+### Backend Services
 
-- resampling audio to `16 kHz`
-- trimming or normalizing duration where needed
-- silence handling / voice-activity-aware cleanup
-- noise reduction
-- amplitude normalization
-- class balancing for Punjabi
+| File | Responsibility |
+|------|---------------|
+| `agent_controller.py` | Transcribes audio, routes to the right language model |
+| `predictor.py` | Loads all three models, runs per-language inference |
+| `pipeline.py` | Combines routing + prediction + sentiment + TTS |
+| `transcription.py` | Whisper-based audio transcription |
+| `tts.py` | gTTS-based text-to-speech response generation |
 
-Feature/model strategy by language:
+---
 
-- Punjabi: raw waveform into `Wav2Vec2`
-- Hindi: Log-Mel spectrogram features with temporal modeling
-- Bangla: spectrogram-based features with a compact sequence model
-
-## Results Summary
-
-### Punjabi
-
-- Test Accuracy: `96.88%`
-- Macro F1: `0.9685`
-- Best overall model in the project
-
-### Hindi
-
-- Best observed test accuracy: about `48-50%`
-- Best architecture: `CNN + BiLSTM + Attention`
-- Main challenge: speaker-independent generalization
-
-### Bangla
-
-- Experimental/research stage
-- Stage-2 validation macro F1 reported around `0.249`
-- Test-time behavior shows class collapse tendencies, especially toward high-energy classes
-
-## Cross-Language Insights
-
-- Transformer-based transfer learning clearly outperformed CNN-only pipelines.
-- Dataset size strongly influenced final performance.
-- Speaker independence creates a much harder and more realistic evaluation setting.
-- Language-specific models are more effective here than forcing one shared model across all languages.
-- Bangla likely needs more augmentation, pretraining, or cross-lingual transfer to become production-ready.
-
-## System Overview
-
-This repository is more than notebooks. It includes a working application pipeline:
-
-1. User uploads speech from the frontend.
-2. Backend transcribes the audio and estimates the language.
-3. The request is routed to the matching model endpoint.
-4. The selected model predicts the emotion label and class scores.
-5. The app maps emotion to coarse sentiment and can optionally synthesize a TTS response.
-
-## Tech Stack
+## 🛠️ Tech Stack
 
 ### Backend
-
-- `FastAPI`
-- `Pydantic`
-- `Transformers`
-- `PyTorch`
-- `TensorFlow`
-- `Librosa`
-- `Whisper`
-- `gTTS`
+`FastAPI` · `Pydantic` · `PyTorch` · `TensorFlow` · `Transformers` · `Librosa` · `Whisper` · `gTTS`
 
 ### Frontend
-
-- `Next.js 15`
-- `React 19`
-- `Tailwind CSS`
-- `Framer Motion`
-- `Zustand`
-- `Recharts`
+`Next.js 15` · `React 19` · `Tailwind CSS` · `Framer Motion` · `Zustand` · `Recharts`
 
 ### Experimentation
+`Jupyter Notebook` · `NumPy` · `Pandas` · `Matplotlib` · `Seaborn` · `scikit-learn`
 
-- `Jupyter Notebook`
-- `NumPy`
-- `Pandas`
-- `Matplotlib`
-- `Seaborn`
-- `scikit-learn`
+---
 
-## Repository Structure
+## 📁 Repository Structure
 
-```text
+```
 DL_FINAL_REVIEW/
 ├── backend/
 │   ├── app/
@@ -195,18 +182,15 @@ DL_FINAL_REVIEW/
 │   │   │   ├── transcription.py
 │   │   │   └── tts.py
 │   │   └── main.py
-│   ├── punjabi/
+│   ├── punjabi/              ← Wav2Vec2 model assets
 │   │   ├── config.json
-│   │   ├── model.safetensors
-│   │   └── checkpoint-*/
-│   ├── bengali/
+│   │   └── model.safetensors
+│   ├── bengali/              ← Bengali model assets
 │   │   ├── config.json
-│   │   ├── model.safetensors
-│   │   └── checkpoint-*/
-│   ├── hindi/
+│   │   └── model.safetensors
+│   ├── hindi/                ← Keras model assets
 │   │   ├── hindi_ser_cnn_bilstm.h5
-│   │   ├── hindi_ser_attention.keras
-│   │   └── train_cnn_bilstm.py
+│   │   └── hindi_ser_attention.keras
 │   ├── static/
 │   └── requirements.txt
 ├── frontend/
@@ -229,64 +213,54 @@ DL_FINAL_REVIEW/
 └── README.md
 ```
 
-## Important Model Paths
+**Model paths (configured in `backend/app/core/config.py`):**
+- Punjabi → `backend/punjabi/`
+- Bengali → `backend/bengali/`
+- Hindi → `backend/hindi/hindi_ser_cnn_bilstm.h5`
 
-The backend is now configured to load models directly from the repository:
+---
 
-- Punjabi model: `backend/punjabi`
-- Bengali model: `backend/bengali`
-- Hindi model: `backend/hindi/hindi_ser_cnn_bilstm.h5`
+## 🚀 How to Run
 
-These defaults are defined in [backend/app/core/config.py](/Users/shreyashgautam/DL_FINAL_REVIEW/backend/app/core/config.py:1).
-
-## How to Run
-
-### 1. Clone or open the project
-
-Open the repository root:
+### 1. Clone the repository
 
 ```bash
-cd /Users/shreyashgautam/DL_FINAL_REVIEW
+cd /path/to/DL_FINAL_REVIEW
 ```
 
 ### 2. Backend setup
 
-Create a virtual environment and install backend dependencies:
-
 ```bash
+# Create and activate virtual environment
 python3 -m venv .venv
 source .venv/bin/activate
+
+# Install dependencies
 pip install -r backend/requirements.txt
 ```
 
-Optional: if you want Gemini-based language routing, set a key in `backend/.env`:
+**Optional:** For Gemini-based language routing, add your key to `backend/.env`:
 
 ```env
 GEMINI_API_KEY=your_key_here
 ```
 
-Then start the backend:
+Start the backend:
 
 ```bash
 uvicorn app.main:app --reload --app-dir backend
 ```
 
-Backend will run on:
-
-```text
-http://localhost:8000
-```
+Backend runs at: `http://localhost:8000`
 
 ### 3. Frontend setup
-
-Move into the frontend and install dependencies:
 
 ```bash
 cd frontend
 npm install
 ```
 
-Create or verify the frontend environment file:
+Set environment variable in `frontend/.env.local`:
 
 ```env
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
@@ -298,131 +272,105 @@ Start the frontend:
 npm run dev
 ```
 
-Frontend will run on:
+Frontend runs at: `http://localhost:3000`
 
-```text
-http://localhost:3000
-```
-
-### 4. Health check
-
-Once the backend is up, verify:
+### 4. Verify
 
 ```bash
 curl http://localhost:8000/health
+# Expected: {"status":"ok"}
 ```
 
-Expected response:
+---
 
-```json
-{"status":"ok"}
-```
+## 📡 API Endpoints
 
-## API Endpoints
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/health` | Health check |
+| `POST` | `/agent/analyze` | Auto-detect language and predict emotion |
+| `POST` | `/predict/punjabi` | Punjabi-specific prediction |
+| `POST` | `/predict/bengali` | Bengali-specific prediction |
+| `POST` | `/predict/hindi` | Hindi-specific prediction |
+| `POST` | `/full-pipeline` | Full pipeline: transcribe → route → predict → TTS |
+| `POST` | `/tts` | Text-to-speech generation |
 
-### Core endpoints
-
-- `GET /health`
-- `POST /agent/analyze`
-- `POST /predict/punjabi`
-- `POST /predict/bengali`
-- `POST /predict/hindi`
-- `POST /full-pipeline`
-- `POST /tts`
-
-### Example prediction request
+### Example: Direct prediction
 
 ```bash
 curl -X POST http://localhost:8000/predict/punjabi \
-  -F "audio=@/absolute/path/to/audio.wav"
+  -F "audio=@/path/to/audio.wav"
 ```
 
-### Example full pipeline request
+### Example: Full pipeline
 
 ```bash
 curl -X POST http://localhost:8000/full-pipeline \
-  -F "audio=@/absolute/path/to/audio.wav" \
+  -F "audio=@/path/to/audio.wav" \
   -F "explain=true" \
   -F "include_tts=false"
 ```
 
-## What the Backend Does
+---
 
-### `agent_controller.py`
+## 🖥️ Frontend Pages
 
-- transcribes uploaded audio
-- tries Gemini routing if API key is available
-- otherwise falls back to heuristic language routing
-- returns language, confidence, route, transcript, and reasoning steps
+| Route | Description |
+|-------|-------------|
+| `/` | Landing page |
+| `/punjabi` | Punjabi model interface |
+| `/bengali` | Bengali model interface |
+| `/hindi` | Hindi model interface |
+| `/results` | Result visualizations |
+| `/insights` | Insights dashboard |
+| `/workspace` | Upload and process audio |
 
-### `predictor.py`
+---
 
-- loads Punjabi and Bengali Hugging Face style checkpoints
-- loads Hindi Keras model
-- runs per-language inference
-- falls back to deterministic stable scores if runtime inference dependencies fail
+## ⚠️ Limitations
 
-### `pipeline.py`
+- **Punjabi** is the most mature model and the strongest performer.
+- **Hindi** struggles under speaker-independent evaluation — ~49% reflects real generalization difficulty, not a bug.
+- **Bangla** is still experimental; severe data scarcity causes class collapse tendencies.
+- End-to-end quality may vary depending on local `torch`, `tensorflow`, `librosa`, and transcription runtime versions.
 
-- combines language routing and prediction
-- maps predicted emotion to sentiment
-- optionally generates TTS output
+---
 
-## Frontend Pages
+## 🔭 Future Scope
 
-- `/` landing page
-- `/punjabi` Punjabi-focused model page
-- `/bengali` Bengali-focused model page
-- `/hindi` Hindi-focused model page
-- `/results` result visualizations
-- `/insights` insights dashboard
-- `/workspace` working interface for uploads and processing
+- [ ] Add more Indian languages: Tamil, Telugu, Marathi
+- [ ] Cross-lingual transfer learning between related languages
+- [ ] Replace heuristic routing with a dedicated multilingual language classifier
+- [ ] Stronger augmentation and multilingual pretraining for Bangla
+- [ ] Real-time streaming SER for production-grade deployment
+- [ ] Explore unified multilingual models (e.g., mSER, cross-attention fusion)
 
-## Notebooks and Research Assets
+---
 
-The `notebook/` directory contains the experimentation work that supports the report:
+## 📓 Notebooks
 
-- `Punjabi_SER_Mac_FINAL.ipynb`
-- `Bengali_SER_BANSpEmo_Improved.ipynb`
-- `Bengali_SER_BANSpEmo_Mac.ipynb`
+The `notebook/` directory contains all experimentation work:
 
-These notebooks document training, preprocessing, evaluation plots, and model export steps for the language-specific experiments.
+| Notebook | Contents |
+|----------|----------|
+| `Punjabi_SER_Mac_FINAL.ipynb` | Wav2Vec2 fine-tuning, evaluation, model export |
+| `Bengali_SER_BANSpEmo_Improved.ipynb` | Improved Bengali training run |
+| `Bengali_SER_BANSpEmo_Mac.ipynb` | Bengali baseline experiments |
 
-## Limitations
+---
 
-- Punjabi is the most mature and strongest-performing model.
-- Hindi remains challenging because of speaker-independent evaluation.
-- Bangla is still experimental because of severe data scarcity.
-- End-to-end quality can vary depending on local audio/runtime dependencies such as `torch`, `tensorflow`, `librosa`, and transcription support.
+## 🏁 Conclusion
 
-## Future Scope
+This project demonstrates a **practical multilingual SER framework** across Punjabi, Hindi, and Bangla — combining research experimentation with a runnable full-stack application.
 
-- Add more Indian languages such as Tamil, Telugu, and Marathi.
-- Improve Bangla with stronger augmentation and multilingual pretraining.
-- Explore cross-lingual transfer learning between related languages.
-- Replace heuristic routing with a stronger multilingual classifier.
-- Expand the app into a more production-ready real-time SER platform.
+- **Punjabi** shows that transformer-based transfer learning can deliver near production-grade emotion recognition even in a regional language setting.
+- **Hindi** highlights the difficulty of speaker-independent SER — a realistic and important evaluation criterion.
+- **Bangla** provides a valuable low-resource research track and a foundation for future multilingual expansion.
 
-## Conclusion
+---
 
-This project demonstrates a practical multilingual SER framework across Punjabi, Hindi, and Bangla, combining research experimentation with a runnable application stack. Punjabi shows that transformer-based transfer learning can deliver near production-grade emotion recognition in a regional language setting. Hindi highlights the difficulty of speaker-independent SER, while Bangla provides a valuable low-resource research track for future improvement.
+<div align="center">
 
-## Quick Start
+Made with care · Punjabi · Hindi · Bangla · More languages coming soon
 
-If you just want the app running quickly:
-
-```bash
-cd /Users/shreyashgautam/DL_FINAL_REVIEW
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r backend/requirements.txt
-uvicorn app.main:app --reload --app-dir backend
-```
-
-In a second terminal:
-
-```bash
-cd /Users/shreyashgautam/DL_FINAL_REVIEW/frontend
-npm install
-npm run dev
-```
+</div>
