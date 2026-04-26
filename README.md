@@ -17,23 +17,6 @@
 
 ---
 
-## 📋 Table of Contents
-
-- [Abstract](#-abstract)
-- [Results at a Glance](#-results-at-a-glance)
-- [Deep Learning Approach](#-deep-learning-approach)
-- [Datasets](#-datasets)
-- [System Overview](#-system-overview)
-- [Tech Stack](#-tech-stack)
-- [Repository Structure](#-repository-structure)
-- [How to Run](#-how-to-run)
-- [API Endpoints](#-api-endpoints)
-- [Frontend Pages](#-frontend-pages)
-- [Limitations](#-limitations)
-- [Future Scope](#-future-scope)
-
----
-
 ## 🧠 Abstract
 
 Speech Emotion Recognition (SER) enables machines to infer human emotions from speech signals. This project presents a **multilingual SER framework** for Punjabi, Hindi, and Bangla using language-specific deep learning models:
